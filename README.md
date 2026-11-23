@@ -121,3 +121,47 @@ public static IReadOnlyList<GroupSummary> ByUnitQuery(IEnumerable<Product> sourc
 $env:CROSSAPP_DATA_PATH = "C:\Temp\warehouse_data"
 $env:CROSSAPP_Integration__ApiKey = "prod-secret-key"
 dotnet run --project src/Cli -- export
+## Web API (`src/Api`)
+
+Веб-API надає доступ до управління каталогом товарів складу за допомогою Minimal API (.NET 10).
+
+### Запуск застосунку
+За замовчуванням API запускається в середовищі `Development` на порту **5080**:
+dotnet run --project src/Api
+dotnet run --project src/Api --urls http://localhost:5080
+### Приклад запитів(curl):
+* Створення товару(POST):
+curl http://localhost:5080/api/products \
+  --request POST \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "sku": "A-100",
+  "name": "Цемент М400",
+  "unit": "мішок",
+  "quantity": 40
+}'
+* Помилкове створення(пусті поля  або від'ємний залишок):
+curl http://localhost:5080/api/products \
+  --request POST \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "sku": "",
+  "name": "",
+  "unit": "",
+  "quantity": -1
+}'
+* Отримання за id(GET):
+curl 'http://localhost:5080/api/products/{97a1bc8e}'
+* Оновлення товару(PUT):
+curl 'http://localhost:5080/api/products/{97a1bc8e}' \
+  --request PUT \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "sku": "A-100",
+  "name": "Цемент М400",
+  "unit": "мішок",
+  "quantity": 45
+}'
+* Видалення товару(DELETE):
+curl 'http://localhost:5080/api/products/{97a1bc8e}' \
+  --request DELETE
