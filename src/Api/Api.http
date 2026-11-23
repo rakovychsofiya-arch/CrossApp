@@ -1,0 +1,53 @@
+@baseUrl = http://localhost:5080
+
+### 1. Створити товар (очікується 201 Created)
+# @name createProduct
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "sku": "A-100",
+  "name": "Цемент М400",
+  "unit": "мішок",
+  "quantity": 40
+}
+
+### Збереження ID зі створеної відповіді для наступних кроків
+@createdId = {{createProduct.response.body.id}}
+
+### 2. Перевірка валідації (очікується 400 Bad Request)
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "sku": "",
+  "name": "X",
+  "unit": "",
+  "quantity": -1
+}
+
+### 3. Отримати список усіх товарів (очікується 200 OK)
+GET {{baseUrl}}/api/products
+
+### 4. Отримати створений товар за ID (очікується 200 OK)
+GET {{baseUrl}}/api/products/{{createdId}}
+
+### 5. Оновити товар (очікується 200 OK)
+PUT {{baseUrl}}/api/products/{{createdId}}
+Content-Type: application/json
+
+{
+  "sku": "A-100",
+  "name": "Цемент М500",
+  "unit": "мішок",
+  "quantity": 3
+}
+
+### 6. Перевірити товари з малим залишком (очікується 200 OK)
+GET {{baseUrl}}/api/products/low-stock?threshold=5
+
+### 7. Видалити товар (очікується 204 No Content)
+DELETE {{baseUrl}}/api/products/{{createdId}}
+
+### 8. Перевірити, що після видалення повертається 404 Not Found
+GET {{baseUrl}}/api/products/{{createdId}}
