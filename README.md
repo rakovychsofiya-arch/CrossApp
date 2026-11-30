@@ -165,3 +165,17 @@ curl 'http://localhost:5080/api/products/{97a1bc8e}' \
 * Видалення товару(DELETE):
 curl 'http://localhost:5080/api/products/{97a1bc8e}' \
   --request DELETE
+## База даних (EF Core + SQLite)
+
+Для постійного зберігання даних використовується SQLite. Рядок підключення налаштовується в `src/Api/appsettings.json` (або через змінну середовища `ConnectionStrings__AppDb`):
+
+* **Ключ конфігурації:** `ConnectionStrings:AppDb`
+* **Значення за замовчуванням:** `Data Source=data/app.db` (відносний шлях автоматично розгортається від `ContentRootPath` проєкту `src/Api`).
+
+### Робота з міграціями
+
+Усі команди виконуються з кореня репозиторію:
+
+* **Створити нову міграцію:**
+  ```bash
+  dotnet ef migrations add <MigrationName> --project src/Infrastructure --startup-project src/Api
