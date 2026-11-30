@@ -6,8 +6,8 @@ POST {{baseUrl}}/api/products
 Content-Type: application/json
 
 {
-  "sku": "A-100",
-  "name": "Цемент М400",
+  "sku": "A-115",
+  "name": "Цемент М405",
   "unit": "мішок",
   "quantity": 40
 }
@@ -44,7 +44,7 @@ Content-Type: application/json
 }
 
 ### 6. Перевірити товари з малим залишком (очікується 200 OK)
-GET {{baseUrl}}/api/products/low-stock?threshold=5
+GET {{baseUrl}}/api/products/low-stock?threshold=50
 
 ### 7. Видалити товар (очікується 204 No Content)
 DELETE {{baseUrl}}/api/products/{{createdId}}

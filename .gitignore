@@ -486,3 +486,7 @@ $RECYCLE.BIN/
 # Runtime catalog data & local secrets
 data/
 secrets.json
+# SQLite database files
+*.db
+*.db-shm
+*.db-wal
