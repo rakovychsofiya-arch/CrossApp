@@ -1,0 +1,134 @@
+@page "/products/new"
+@page "/products/{Id}"
+@rendermode InteractiveServer
+@using Web.Contracts
+@using Web.Services
+@inject ProductsApiClient Api
+@inject NavigationManager Nav
+
+<PageTitle>@(IsEdit ? "Редагування товару" : "Новий товар")</PageTitle>
+
+<h3>@(IsEdit ? "Редагування товару" : "Новий товар")</h3>
+
+@if (loadError is not null)
+{
+    <div class="alert alert-danger">@loadError</div>
+    <a class="btn btn-secondary" href="/products">Назад до списку</a>
+}
+else if (model is null)
+{
+    <p><em>Завантаження...</em></p>
+}
+else
+{
+    @if (submitError is not null)
+    {
+        <div class="alert alert-danger">
+            <strong>@submitError</strong>
+            @if (serverErrors is not null && serverErrors.Count > 0)
+            {
+                <ul class="mb-0 mt-1">
+                    @foreach (var kvp in serverErrors)
+                    {
+                        @foreach (var err in kvp.Value)
+                        {
+                            <li><strong>@kvp.Key:</strong> @err</li>
+                        }
+                    }
+                </ul>
+            }
+        </div>
+    }
+
+    <EditForm Model="model" OnValidSubmit="HandleSubmitAsync" FormName="ProductForm">
+        <DataAnnotationsValidator />
+
+        <div class="mb-3">
+            <label class="form-label">Артикул (SKU)</label>
+            <InputText class="form-control" @bind-Value="model.Sku" />
+            <ValidationMessage For="() => model.Sku" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Назва</label>
+            <InputText class="form-control" @bind-Value="model.Name" />
+            <ValidationMessage For="() => model.Name" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Одиниця виміру</label>
+            <InputText class="form-control" @bind-Value="model.Unit" />
+            <ValidationMessage For="() => model.Unit" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Кількість</label>
+            <InputNumber class="form-control" @bind-Value="model.Quantity" />
+            <ValidationMessage For="() => model.Quantity" />
+        </div>
+
+        <button type="submit" class="btn btn-success" disabled="@isSubmitting">
+            @(isSubmitting ? "Збереження..." : "Зберегти")
+        </button>
+        <a class="btn btn-secondary ms-2" href="/products">Скасувати</a>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public string? Id { get; set; }
+
+    private bool IsEdit => !string.IsNullOrWhiteSpace(Id);
+    private ProductModel? model;
+    private string? loadError;
+    private string? submitError;
+    private Dictionary<string, string[]>? serverErrors;
+    private bool isSubmitting;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        loadError = null;
+        if (!IsEdit)
+        {
+            model = new ProductModel();
+            return;
+        }
+
+        try
+        {
+            model = await Api.FindAsync(Id!);
+            if (model is null)
+            {
+                loadError = "Запис не знайдено (404).";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            loadError = "Api недоступний. Перевірте, чи запущено src/Api.";
+        }
+    }
+
+    private async Task HandleSubmitAsync()
+    {
+        if (model is null) return;
+
+        isSubmitting = true;
+        submitError = null;
+        serverErrors = null;
+
+        var result = IsEdit
+            ? await Api.UpdateAsync(model)
+            : await Api.CreateAsync(model);
+
+        isSubmitting = false;
+
+        if (result.Ok)
+        {
+            Nav.NavigateTo("/products");
+        }
+        else
+        {
+            submitError = result.Message;
+            serverErrors = result.Errors;
+        }
+    }
+}
