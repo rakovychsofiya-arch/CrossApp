@@ -179,3 +179,23 @@ curl 'http://localhost:5080/api/products/{97a1bc8e}' \
 * **Створити нову міграцію:**
   ```bash
   dotnet ef migrations add <MigrationName> --project src/Infrastructure --startup-project src/Api
+## Лабораторна робота 12: Blazor-клієнт (Web)
+
+### Архітектура та обраний режим рендерингу
+* **Режим Blazor:** `Interactive Server` (`@rendermode InteractiveServer`).
+* **Де виконується код:** Увесь C#-код UI-компонентів та сервісу `ProductsApiClient` виконується на стороні сервера (`src/Web`), а оновлення інтерфейсу передаються у браузер клієнта в реальному часі через постійне з'єднання **SignalR**.
+* **Взаємодія з API та CORS:** Оскільки HTTP-запити до `src/Api` виконуються сервером `src/Web` напряму (взаємодія *server-to-server*), браузерні обмеження CORS на них не впливають. Проте в `src/Api` налаштовано політику CORS для підтримки можливого переходу клієнта в режим **Blazor WebAssembly**.
+* **Ізоляція:** Проєкт `src/Web` не має посилань на `src/Infrastructure` та не містить рядка підключення до БД SQLite — уся робота з даними та валідація бізнес-правил відбувається виключно через HTTP-контракти `src/Api`.
+
+### Ключі конфігурації
+* **`src/Web/appsettings.json`**:
+  * `"Api": { "BaseUrl": "http://localhost:5080" }` — базова адреса бекенд-сервера API.
+* **`src/Api/appsettings.json`**:
+  * `"Cors": { "WebOrigin": "http://localhost:5090" }` — дозволений origin вебклієнта для політики CORS.
+
+### Порядок запуску (два процеси)
+Для роботи застосунку необхідно одночасно запустити два сервери у різних терміналах:
+
+1. **Термінал 1 — запуск API (порт `5080`):**
+   ```bash
+   dotnet run --project src/Api --urls http://localhost:5080
