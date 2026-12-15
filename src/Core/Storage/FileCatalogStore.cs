@@ -1,4 +1,5 @@
 namespace Core.Storage;
+
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Core.Abstractions;
@@ -74,10 +75,10 @@ public sealed class FileCatalogStore : ICatalogStore
         return _cache.GetValueOrDefault(id);
     }
     public IEnumerable<Product> Find(Func<Product, bool> predicate)
-   {
-    ArgumentNullException.ThrowIfNull(predicate);
-    EnsureLoaded();
-    return _cache.Values.Where(predicate);
+    {
+        ArgumentNullException.ThrowIfNull(predicate);
+        EnsureLoaded();
+        return _cache.Values.Where(predicate);
     }
 
     public void Add(Product item)

@@ -179,6 +179,8 @@ curl 'http://localhost:5080/api/products/{97a1bc8e}' \
 * **Створити нову міграцію:**
   ```bash
   dotnet ef migrations add <MigrationName> --project src/Infrastructure --startup-project src/Api
+  ```
+
 ## Лабораторна робота 12: Blazor-клієнт (Web)
 
 ### Архітектура та обраний режим рендерингу
@@ -199,3 +201,12 @@ curl 'http://localhost:5080/api/products/{97a1bc8e}' \
 1. **Термінал 1 — запуск API (порт `5080`):**
    ```bash
    dotnet run --project src/Api --urls http://localhost:5080
+   ```
+
+## Архітектура (Лабораторна робота 13)
+* `Core` — доменна модель (`Product`, `StockDocument`), інтерфейси (`ICatalogStore`, `ICatalogImporter`), доменні винятки (`DomainException`); не залежить від жодного іншого проєкту рішення.
+* `Infrastructure` -> `Core` — реалізація сховища через EF Core (`AppDbContext`, `EfCatalogStore`, міграції SQLite).
+* `Api` -> `Core`, `Infrastructure` — Minimal API, DTO (`SaveProductRequest`), валідація (`FluentValidation`), `ProblemDetails` (RFC 9457) та `DomainExceptionHandler`, DI.
+* `Cli` -> `Core` — консольний клієнт (імпорт/експорт JSON, конфігурація, `user-secrets`).
+* `Web` — Blazor-клієнт (працює лише з HTTP-контрактом `Api` через `ProductsApiClient`).
+* `Core.Tests`, `Api.Tests` — модульні та інтеграційні тести.

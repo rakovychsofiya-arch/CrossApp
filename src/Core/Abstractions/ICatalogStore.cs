@@ -10,5 +10,5 @@ public interface ICatalogStore
     void Add(Product item);
     void Update(Product item);
     bool Remove(string id);
-    
+
 }

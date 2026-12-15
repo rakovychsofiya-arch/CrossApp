@@ -4,6 +4,7 @@ using Core.Dto;
 
 namespace Core.Import;
 
+[Obsolete("Застарілий синхронний CSV-імпортер з тижня 3. Замінено асинхронним JsonCatalogImporter у lab08.")]
 public static class ProductCsvImporter
 {
     private const char Separator = ';';
@@ -56,7 +57,7 @@ public static class ProductCsvImporter
             [var id, var sku, var name, var unit, var qty, var note, ..]
                 => new ParseOk(new ProductDto(id, sku, name, unit, int.Parse(qty, CultureInfo.InvariantCulture), string.IsNullOrWhiteSpace(note) ? null : note)),
             _ => new ParseFailed($"занадто багато колонок: {parts.Length}")
-            
+
         };
     }
 

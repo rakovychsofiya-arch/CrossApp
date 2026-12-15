@@ -6,4 +6,4 @@ public record ProductDto(
     string Name,
     string Unit,
     int Quantity,
-    string? Note = null): InventoryRecordDto;
+    string? Note = null) : InventoryRecordDto;

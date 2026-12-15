@@ -1,5 +1,5 @@
-using System.Text.Json;
 using System.Runtime.CompilerServices; // <-- Додає підтримку [EnumeratorCancellation]
+using System.Text.Json;
 using Core.Abstractions;
 using Core.Domain;
 using Core.Dto;
@@ -7,6 +7,10 @@ namespace Core.Storage;
 
 public sealed class JsonCatalogImporter : ICatalogImporter
 {
+    private static readonly JsonSerializerOptions SerializerOptions = new()
+    {
+        PropertyNameCaseInsensitive = true
+    };
     // 1. Метод для завантаження всього списку в пам'ять (Крок 3)
     public async Task<IReadOnlyList<Product>> LoadAsync(string path, CancellationToken ct = default)
     {
@@ -21,14 +25,10 @@ public sealed class JsonCatalogImporter : ICatalogImporter
             useAsync: true);
 
         List<ProductDto>? dtos;
-        var options = new JsonSerializerOptions
-        {
-            PropertyNameCaseInsensitive = true
-        };
 
         try
         {
-            dtos = await JsonSerializer.DeserializeAsync<List<ProductDto>>(stream, options, cancellationToken: ct);
+            dtos = await JsonSerializer.DeserializeAsync<List<ProductDto>>(stream, SerializerOptions, cancellationToken: ct);
         }
         catch (JsonException ex)
         {
@@ -60,7 +60,7 @@ public sealed class JsonCatalogImporter : ICatalogImporter
 
     // 2. Окремий метод для потокового імпорту (Додаткове завдання 1)
     public async IAsyncEnumerable<Product> StreamAsync(
-        string path, 
+        string path,
         [EnumeratorCancellation] CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
@@ -73,12 +73,7 @@ public sealed class JsonCatalogImporter : ICatalogImporter
             bufferSize: 4096,
             useAsync: true);
 
-        var options = new JsonSerializerOptions
-        {
-            PropertyNameCaseInsensitive = true
-        };
-
-        var dtosStream = JsonSerializer.DeserializeAsyncEnumerable<ProductDto>(stream, options, cancellationToken: ct);
+        var dtosStream = JsonSerializer.DeserializeAsyncEnumerable<ProductDto>(stream, SerializerOptions, cancellationToken: ct);
 
         int index = 0;
         await foreach (var dto in dtosStream.WithCancellation(ct))

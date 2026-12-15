@@ -1,19 +1,22 @@
-using Api.Endpoints;
-using Core.Abstractions;
-using Infrastructure;
-using Scalar.AspNetCore;
+using System.Text.Json;
 using Api.Contracts;
-using Api.Validation;
-using FluentValidation;
+using Api.Endpoints;
 using Api.Infrastructure;
+using Api.Validation;
+using Core.Abstractions;
+using FluentValidation;
+using Infrastructure;
 using Infrastructure.Persistence;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails(); // формат помилок RFC 9457
+builder.Services.ConfigureHttpJsonOptions(o =>
+    o.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase);
 // До builder.Build():
 var webOrigin = builder.Configuration["Cors:WebOrigin"] ?? "http://localhost:5090";
 builder.Services.AddCors(options =>
@@ -31,12 +34,9 @@ if (!Path.IsPathRooted(csb.DataSource))
 }
 builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlite(csb.ConnectionString));
 builder.Services.AddScoped<ICatalogStore, EfCatalogStore>();
-//лаба 10
-//builder.Services.AddSingleton<ICatalogStore, InMemoryCatalogStore>();
 
 builder.Services.AddScoped<IValidator<SaveProductRequest>, SaveProductRequestValidator>();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
-builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 app.UseCors("web");
