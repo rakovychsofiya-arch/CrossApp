@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using Web.Contracts;
 
 namespace Web.Services;
@@ -25,13 +24,19 @@ public sealed class ProductsApiClient(HttpClient http)
     public Task<ApiResult> UpdateAsync(ProductModel m, CancellationToken ct = default) =>
         SendAsync(HttpMethod.Put, $"api/products/{m.Id}", m, ct);
 
-    private async Task<ApiResult> SendAsync(HttpMethod method, string url, ProductModel model, CancellationToken ct)
+    public Task<ApiResult> DeleteAsync(string id, CancellationToken ct = default) =>
+        SendCoreAsync(HttpMethod.Delete, $"api/products/{id}", content: null, ct);
+
+    private Task<ApiResult> SendAsync(HttpMethod method, string url, ProductModel model, CancellationToken ct) =>
+        SendCoreAsync(method, url, JsonContent.Create(model), ct);
+
+    private async Task<ApiResult> SendCoreAsync(HttpMethod method, string url, HttpContent? content, CancellationToken ct)
     {
         try
         {
             using var request = new HttpRequestMessage(method, url)
             {
-                Content = JsonContent.Create(model)
+                Content = content
             };
             using var response = await http.SendAsync(request, ct);
 

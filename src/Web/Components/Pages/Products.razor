@@ -46,6 +46,11 @@ else
                     <td>@item.Unit</td>
                     <td>
                         <a class="btn btn-sm btn-outline-secondary" href="@($"/products/{item.Id}")">Редагувати</a>
+                        <button class="btn btn-sm btn-outline-danger ms-1"
+                                disabled="@(deletingId == item.Id)"
+                                @onclick="() => DeleteAsync(item)">
+                            @(deletingId == item.Id ? "Видалення..." : "Видалити")
+                        </button>
                     </td>
                 </tr>
             }
@@ -56,6 +61,7 @@ else
 @code {
     private List<ProductModel>? items;
     private string? error;
+    private string? deletingId;
 
     protected override async Task OnInitializedAsync()
     {
@@ -66,6 +72,24 @@ else
         catch (HttpRequestException)
         {
             error = "Api недоступний. Перевірте, чи запущено src/Api.";
+        }
+    }
+
+    private async Task DeleteAsync(ProductModel item)
+    {
+        error = null;
+        deletingId = item.Id;
+
+        var result = await Api.DeleteAsync(item.Id);
+        deletingId = null;
+
+        if (result.Ok)
+        {
+            items?.Remove(item);
+        }
+        else
+        {
+            error = result.Message;
         }
     }
 }

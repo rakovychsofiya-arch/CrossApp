@@ -23,10 +23,10 @@ public sealed class ProductModel
 }
 
 public sealed record ApiResult(
-    bool Ok, 
-    string? Message = null, 
+    bool Ok,
+    string? Message = null,
     Dictionary<string, string[]>? Errors = null);
 
 public sealed record ValidationProblemResponse(
-    string? Title, 
+    string? Title,
     Dictionary<string, string[]>? Errors);
