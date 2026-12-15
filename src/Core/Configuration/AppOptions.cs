@@ -15,8 +15,8 @@ public sealed class StorageOptions
 
     public string ResolveFullPath(string baseDir)
     {
-        var root = Path.IsPathRooted(DataPath) 
-            ? DataPath 
+        var root = Path.IsPathRooted(DataPath)
+            ? DataPath
             : Path.Combine(baseDir, DataPath);
         Directory.CreateDirectory(root);
         return Path.GetFullPath(Path.Combine(root, FileName));

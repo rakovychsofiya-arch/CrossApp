@@ -1,3 +1,5 @@
+namespace Core.Abstractions;
+
 // src/Core/Services/INotificationSink.cs
 public interface INotificationSink
 {

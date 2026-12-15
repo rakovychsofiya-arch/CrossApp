@@ -5,4 +5,4 @@ public record WarehouseDto(
     string Code,
     string Name,
     string City,
-    int Capacity): InventoryRecordDto;
+    int Capacity) : InventoryRecordDto;

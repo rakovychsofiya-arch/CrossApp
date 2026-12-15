@@ -3,7 +3,7 @@ namespace Core.Services;
 public class CatalogImporter
 {
     // Метод приймає дані та делегат Action<string> для сповіщення про пропущені рядки
-    public int ImportFromCsv(IEnumerable<string> lines, Action<string> onError)
+    public static int ImportFromCsv(IEnumerable<string> lines, Action<string> onError)
     {
         int importedCount = 0;
 
@@ -21,7 +21,7 @@ public class CatalogImporter
                 string sku = parts[0];
                 string name = parts[1];
                 string unit = parts[2];
-                
+
                 if (!int.TryParse(parts[3], out int quantity))
                 {
                     throw new FormatException($"Некоректне значення кількості: '{parts[3]}'.");

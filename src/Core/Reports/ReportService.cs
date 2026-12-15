@@ -1,11 +1,10 @@
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
+using System.Globalization;
 using Core.Domain;
 using Core.Dto;
 
 namespace Core.Reports;
+
 using Warehouse.Core.Reports;
 public static class ReportService
 {
@@ -90,7 +89,7 @@ public static class ReportService
     {
         var rand = new Random(42);
         var largeSource = Enumerable.Range(1, 100_000)
-            .Select(i => Product.Create(i.ToString(), $"SKU-{i:D6}", $"Товар {i}", i % 2 == 0 ? "шт" : "м", rand.Next(1, 500)))
+            .Select(i => Product.Create(i.ToString(CultureInfo.InvariantCulture), $"SKU-{i:D6}", $"Товар {i}", i % 2 == 0 ? "шт" : "м", rand.Next(1, 500)))
             .ToList();
 
         var sw = Stopwatch.StartNew();

@@ -3,6 +3,7 @@ using Core.Dto;
 
 namespace Core.Import;
 
+[Obsolete("Застарілий синхронний змішаний CSV-імпортер з тижня 3.")]
 public static class MixedCsvImporter
 {
     private const char Separator = ';';
