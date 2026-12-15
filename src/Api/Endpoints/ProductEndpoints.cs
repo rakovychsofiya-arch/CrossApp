@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using Api.Contracts;
-using Api.Filters;
 using Core.Abstractions;
 using Core.Domain;
 using Core.Dto;
@@ -35,56 +34,56 @@ public static class ProductEndpoints
             store.GetById(id) is { } found
                 ? TypedResults.Ok(found.ToDto())
                 : TypedResults.NotFound());
-                /*
+        /*
 //Додаткове завданння 1
-        group.MapGet("/", (int? page, int? pageSize, string? search, ICatalogStore store) =>
+group.MapGet("/", (int? page, int? pageSize, string? search, ICatalogStore store) =>
 {
-    var currentPage = Math.Max(1, page ?? 1);
-    var size = Math.Clamp(pageSize ?? 20, 1, 100);
+var currentPage = Math.Max(1, page ?? 1);
+var size = Math.Clamp(pageSize ?? 20, 1, 100);
 
-    IEnumerable<Product> query = store.List();
+IEnumerable<Product> query = store.List();
 
-    if (!string.IsNullOrWhiteSpace(search))
-    {
-        var term = search.Trim();
-        query = query.Where(p =>
-            p.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-            p.Sku.Contains(term, StringComparison.OrdinalIgnoreCase));
-    }
+if (!string.IsNullOrWhiteSpace(search))
+{
+var term = search.Trim();
+query = query.Where(p =>
+    p.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+    p.Sku.Contains(term, StringComparison.OrdinalIgnoreCase));
+}
 
-    var filtered = query.ToList();
-    var total = filtered.Count;
-    var items = filtered
-        .Skip((currentPage - 1) * size)
-        .Take(size)
-        .Select(p => p.ToDto())
-        .ToList();
+var filtered = query.ToList();
+var total = filtered.Count;
+var items = filtered
+.Skip((currentPage - 1) * size)
+.Take(size)
+.Select(p => p.ToDto())
+.ToList();
 
-    return TypedResults.Ok(new PagedResponse<ProductDto>(items, total));
+return TypedResults.Ok(new PagedResponse<ProductDto>(items, total));
 }); */
         // 3. POST створення товару
         // Для POST:
-group.MapPost("/", Results<Created<ProductDto>, ValidationProblem, Conflict<ProblemDetails>>
-    (SaveProductRequest request, ICatalogStore store) =>
-{
-    if (!request.TryValidate(out var errors))
-        return TypedResults.ValidationProblem(errors);
-
-    if (store.Find(p => p.Sku.Equals(request.Sku, StringComparison.OrdinalIgnoreCase)).Any())
-    {
-        return TypedResults.Conflict(new ProblemDetails
+        group.MapPost("/", Results<Created<ProductDto>, ValidationProblem, Conflict<ProblemDetails>>
+            (SaveProductRequest request, ICatalogStore store) =>
         {
-            Title = "Конфлікт унікальності артикула.",
-            Detail = $"Товар з артикулом '{request.Sku}' уже існує.",
-            Status = StatusCodes.Status409Conflict
-        });
-    }
+            if (!request.TryValidate(out var errors))
+                return TypedResults.ValidationProblem(errors);
 
-    var id = Convert.ToHexString(RandomNumberGenerator.GetBytes(4)).ToLowerInvariant();
-    var created = Product.Create(id, request.Sku, request.Name, request.Unit, request.Quantity);
-    store.Add(created);
-    return TypedResults.Created($"/api/products/{created.Id}", created.ToDto());
-});
+            if (store.Find(p => p.Sku.Equals(request.Sku, StringComparison.OrdinalIgnoreCase)).Any())
+            {
+                return TypedResults.Conflict(new ProblemDetails
+                {
+                    Title = "Конфлікт унікальності артикула.",
+                    Detail = $"Товар з артикулом '{request.Sku}' уже існує.",
+                    Status = StatusCodes.Status409Conflict
+                });
+            }
+
+            var id = Convert.ToHexString(RandomNumberGenerator.GetBytes(4)).ToLowerInvariant();
+            var created = Product.Create(id, request.Sku, request.Name, request.Unit, request.Quantity);
+            store.Add(created);
+            return TypedResults.Created($"/api/products/{created.Id}", created.ToDto());
+        });
         /*
         //Додаткове 2 валідація
 group.MapPost("/", Results<Created<ProductDto>, ValidationProblem> (
@@ -133,5 +132,5 @@ group.MapPut("/{id}", Results<Ok<ProductDto>, NotFound, ValidationProblem> (
                 ? TypedResults.NoContent()
                 : TypedResults.NotFound());
     }
-    
+
 }
